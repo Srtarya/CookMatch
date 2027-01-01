@@ -6,17 +6,17 @@ import RecipesView from './views/RecipesView.vue'
 import CookView from './views/CookView.vue'
 import { recipes } from './data/recipes'
 import { currentUser, signOut, type User } from './services/auth'
+import { cookingSession, endCookingSession, startCookingSession } from './services/cooking'
 
 type Screen = 'pantry' | 'recipes' | 'cook'
 
 const user = ref<User | null>(currentUser())
 const screen = ref<Screen>('pantry')
-const cookingId = ref<string | null>(null)
 const cookHint = ref(false)
 const recipesTab = ref<'suggested' | 'favorites' | 'cooked'>('suggested')
 const recipesKey = ref(0)
 
-const cookingRecipe = computed(() => recipes.find((r) => r.id === cookingId.value) ?? null)
+const cookingRecipe = computed(() => recipes.find((r) => r.id === cookingSession.recipeId) ?? null)
 
 // Cada pantalla principal empieza arriba del todo: ninguna navegación
 // (despensa → recetas, recetas → cocina, salir, entrar…) hereda el scroll anterior.
@@ -26,11 +26,18 @@ watch([screen, user], async () => {
 })
 
 function startCooking(recipeId: string) {
-  cookingId.value = recipeId
+  startCookingSession(recipeId)
   screen.value = 'cook'
 }
 
+// Salir arriba en el detalle: único reinicio junto a terminar de cocinar.
+function exitCooking() {
+  endCookingSession()
+  screen.value = 'recipes'
+}
+
 function showCooked() {
+  endCookingSession()
   recipesTab.value = 'cooked'
   recipesKey.value += 1
   screen.value = 'recipes'
@@ -45,7 +52,7 @@ function logout() {
   signOut()
   user.value = null
   screen.value = 'pantry'
-  cookingId.value = null
+  endCookingSession()
 }
 </script>
 
@@ -67,7 +74,7 @@ function logout() {
     <CookView
       v-else-if="screen === 'cook' && cookingRecipe"
       :recipe="cookingRecipe"
-      @exit="screen = 'recipes'"
+      @exit="exitCooking"
       @done="showCooked"
     />
 

@@ -2,6 +2,7 @@
 import { computed, ref } from 'vue'
 import type { Recipe } from '../data/types'
 import { markCooked, state, toggleFavorite } from '../services/store'
+import { cookingSession } from '../services/cooking'
 import {
   cancelTimer,
   pauseTimer,
@@ -15,8 +16,16 @@ import {
 const props = defineProps<{ recipe: Recipe }>()
 const emit = defineEmits<{ (e: 'done'): void; (e: 'exit'): void }>()
 
-const index = ref(0)
-const finished = ref(false)
+// Paso y fin viven en la sesión (services/cooking.ts): navegar a
+// Despensa/Recetas y volver por la barra inferior no te devuelve al paso 1.
+const index = computed({
+  get: () => cookingSession.stepIndex,
+  set: (v: number) => { cookingSession.stepIndex = v },
+})
+const finished = computed({
+  get: () => cookingSession.finished,
+  set: (v: boolean) => { cookingSession.finished = v },
+})
 const step = computed(() => props.recipe.steps[index.value])
 const isLast = computed(() => index.value === props.recipe.steps.length - 1)
 const isFavorite = computed(() => state.favorites.includes(props.recipe.id))
