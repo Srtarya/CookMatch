@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, nextTick, ref } from 'vue'
+import { computed, nextTick, ref, watch } from 'vue'
 import LoginView from './views/LoginView.vue'
 import PantryView from './views/PantryView.vue'
 import RecipesView from './views/RecipesView.vue'
@@ -18,11 +18,16 @@ const recipesKey = ref(0)
 
 const cookingRecipe = computed(() => recipes.find((r) => r.id === cookingId.value) ?? null)
 
-async function startCooking(recipeId: string) {
-  cookingId.value = recipeId
-  screen.value = 'cook'
+// Cada pantalla principal empieza arriba del todo: ninguna navegación
+// (despensa → recetas, recetas → cocina, salir, entrar…) hereda el scroll anterior.
+watch([screen, user], async () => {
   await nextTick()
   window.scrollTo({ top: 0, left: 0 })
+})
+
+function startCooking(recipeId: string) {
+  cookingId.value = recipeId
+  screen.value = 'cook'
 }
 
 function showCooked() {
