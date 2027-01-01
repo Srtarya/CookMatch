@@ -1,7 +1,16 @@
 <script setup lang="ts">
-import { computed, onBeforeUnmount, ref } from 'vue'
+import { computed, ref } from 'vue'
 import type { Recipe } from '../data/types'
 import { markCooked, state, toggleFavorite } from '../services/store'
+import {
+  cancelTimer,
+  pauseTimer,
+  resumeTimer,
+  startTimer,
+  timer,
+  timerActive,
+  timerLabel,
+} from '../services/timer'
 
 const props = defineProps<{ recipe: Recipe }>()
 const emit = defineEmits<{ (e: 'done'): void; (e: 'exit'): void }>()
@@ -12,66 +21,57 @@ const step = computed(() => props.recipe.steps[index.value])
 const isLast = computed(() => index.value === props.recipe.steps.length - 1)
 const isFavorite = computed(() => state.favorites.includes(props.recipe.id))
 
-/* Temporizador del paso actual */
-const secondsLeft = ref<number | null>(null)
-const running = ref(false)
-let interval: ReturnType<typeof setInterval> | undefined
+/*
+ * Temporizador persistente (services/timer.ts): sigue corriendo al
+ * cambiar de tarjeta y el mini indicador de debajo te devuelve a su paso.
+ */
+const timerHere = computed(
+  () => timerActive.value && timer.recipeId === props.recipe.id && timer.stepIndex === index.value,
+)
+const timerElsewhere = computed(() => timerActive.value && !timerHere.value)
+const showMini = computed(() => timerElsewhere.value && !finished.value)
+const askReplace = ref(false)
 
-function stopTimer() {
-  running.value = false
-  if (interval) clearInterval(interval)
-  interval = undefined
-}
-
-function toggleTimer() {
-  if (running.value) return stopTimer()
-  if (secondsLeft.value === null || secondsLeft.value === 0) {
-    secondsLeft.value = (step.value.timerMinutes ?? 0) * 60
-  }
-  running.value = true
-  interval = setInterval(() => {
-    if (secondsLeft.value === null) return stopTimer()
-    secondsLeft.value -= 1
-    if (secondsLeft.value <= 0) {
-      stopTimer()
-      beep()
-    }
-  }, 1000)
-}
-
-function beep() {
-  try {
-    const ctx = new AudioContext()
-    const osc = ctx.createOscillator()
-    osc.frequency.value = 880
-    osc.connect(ctx.destination)
-    osc.start()
-    osc.stop(ctx.currentTime + 0.6)
-  } catch {
-    /* sin sonido si el navegador no deja */
-  }
-}
-
-const timerLabel = computed(() => {
-  if (secondsLeft.value === null) return `${step.value.timerMinutes} min`
-  const m = Math.floor(secondsLeft.value / 60)
-  const s = String(secondsLeft.value % 60).padStart(2, '0')
-  return `${m}:${s}`
+const ownTimerLabel = computed(() => {
+  if (timerHere.value) return timer.finished ? '¡Tiempo!' : timerLabel.value
+  return `${step.value.timerMinutes} min`
 })
 
+function toggleTimer() {
+  askReplace.value = false
+  if (timerHere.value) {
+    if (timer.finished) return startTimer(props.recipe.id, index.value, step.value.timerMinutes ?? 0)
+    return timer.running ? pauseTimer() : resumeTimer()
+  }
+  // Hay un temporizador en otro paso: no se pierde sin avisar.
+  if (timerElsewhere.value) {
+    askReplace.value = true
+    return
+  }
+  startTimer(props.recipe.id, index.value, step.value.timerMinutes ?? 0)
+}
+
+function replaceTimer() {
+  askReplace.value = false
+  startTimer(props.recipe.id, index.value, step.value.timerMinutes ?? 0)
+}
+
+function goToTimerStep() {
+  askReplace.value = false
+  if (timer.stepIndex !== null && timer.recipeId === props.recipe.id) {
+    index.value = timer.stepIndex
+  }
+}
+
 function go(delta: number) {
-  stopTimer()
-  secondsLeft.value = null
+  askReplace.value = false
   index.value = Math.min(Math.max(index.value + delta, 0), props.recipe.steps.length - 1)
 }
 
 function finish() {
-  stopTimer()
   markCooked(props.recipe.id)
   finished.value = true
 }
-
-onBeforeUnmount(stopTimer)
 </script>
 
 <template>
@@ -125,9 +125,18 @@ onBeforeUnmount(stopTimer)
       </ul>
 
       <div class="timer-slot">
-        <button v-if="step.timerMinutes" class="timer" :class="{ running }" @click="toggleTimer">
-          ⏱ {{ timerLabel }} · {{ running ? 'Pausar' : secondsLeft ? 'Seguir' : 'Empezar' }}
+        <button v-if="step.timerMinutes" class="timer" :class="{ running: timerHere && timer.running }" @click="toggleTimer">
+          ⏱ {{ ownTimerLabel }} · {{ timerHere ? (timer.finished ? 'Otra vez' : timer.running ? 'Pausar' : 'Seguir') : 'Empezar' }}
         </button>
+        <button v-if="timerHere && !timer.finished" class="timer-cancel" @click="cancelTimer">Cancelar</button>
+      </div>
+      <div v-if="askReplace" class="timer-replace" role="alert">
+        <p>Ya tienes un temporizador {{ timer.finished ? 'terminado' : `corriendo (${timerLabel})` }} en el paso {{ (timer.stepIndex ?? 0) + 1 }}. Si pones este, aquel se pierde.</p>
+        <div class="timer-replace-actions">
+          <button class="btn-secondary" @click="goToTimerStep">Ir a ese paso</button>
+          <button class="btn-secondary" @click="askReplace = false">Cancelar</button>
+          <button class="btn-primary" @click="replaceTimer">Sustituirlo</button>
+        </div>
       </div>
       </div>
 
@@ -137,6 +146,11 @@ onBeforeUnmount(stopTimer)
         <button v-else class="btn-primary next" @click="finish">Terminar ✓</button>
       </div>
     </div>
+
+    <!-- Mini temporizador: sigue corriendo en otro paso; al tocarlo vuelves a él. -->
+    <button v-if="showMini" class="timer-mini" :class="{ done: timer.finished }" @click="goToTimerStep">
+      ⏱ Paso {{ (timer.stepIndex ?? 0) + 1 }} · {{ timer.finished ? '¡Tiempo!' : timerLabel }}{{ timer.running ? '' : timer.finished ? '' : ' · en pausa' }} · Volver
+    </button>
   </section>
 </template>
 
@@ -246,6 +260,36 @@ onBeforeUnmount(stopTimer)
   margin: 8px 0 20px;
 }
 .timer.running { background: var(--cream); }
+.timer-cancel {
+  border: none; background: none; color: var(--brown-soft);
+  font-weight: 700; text-decoration: underline; padding: 8px 4px; flex: none;
+}
+.timer-slot { gap: 8px; }
+.timer-replace {
+  background: var(--cream); border: 1.5px solid var(--orange-soft);
+  border-radius: 16px; padding: 14px 16px; margin: 8px 0 4px;
+}
+.timer-replace p { margin: 0 0 12px; font-weight: 600; }
+.timer-replace-actions { display: flex; gap: 8px; flex-wrap: wrap; }
+.timer-replace-actions button { flex: 1; white-space: nowrap; }
+/* Mini indicador debajo de la tarjeta, pegado sobre la barra inferior. */
+.timer-mini {
+  position: sticky;
+  bottom: 96px;
+  align-self: center;
+  margin: 14px auto 0;
+  display: block;
+  border: 1.5px solid var(--orange-soft);
+  background: var(--warm-white);
+  color: var(--orange-dark);
+  border-radius: 999px;
+  padding: 10px 18px;
+  font-weight: 800;
+  font-size: 0.95rem;
+  box-shadow: 0 4px 16px rgba(61, 43, 31, 0.16);
+  z-index: 5;
+}
+.timer-mini.done { background: var(--orange); color: #fff; border-color: var(--orange); }
 .nav { display: flex; gap: 12px; align-items: stretch; }
 .nav .next { flex: 1; }
 .done { text-align: center; }
