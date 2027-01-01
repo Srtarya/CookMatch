@@ -75,7 +75,7 @@ onBeforeUnmount(stopTimer)
 </script>
 
 <template>
-  <section>
+  <section class="cook-view">
     <button class="btn-secondary back" @click="emit('exit')">← Salir</button>
     <div class="hero-wrap">
       <img class="hero" :src="recipe.image" :alt="recipe.imageAlt" />
@@ -178,27 +178,26 @@ onBeforeUnmount(stopTimer)
 .timer-slot .timer { margin: 0; }
 .step-card .nav { margin-top: auto; padding-top: 16px; }
 
-/* Móvil: sin alto fijo ni blanco reservado; la tarjeta crece con el
-   contenido y se desliza con el dedo. La navegación queda fija abajo
-   de la pantalla, sobre la barra inferior, siempre en el mismo sitio
-   para el pulgar. El margen extra evita que tape el final del paso. */
+/* Móvil: la tarjeta del paso completa, con sus botones dentro, se
+   mantiene abajo de la pantalla en su espacio. Sin alto fijo ni
+   blanco reservado dentro: si el paso es largo, la tarjeta crece
+   hacia arriba y lo de arriba (foto, ingredientes) se desliza.
+   El botón Siguiente queda siempre abajo, en el mismo sitio para
+   el pulgar, sin sacar los botones de la tarjeta. */
 @media (max-width: 679px) {
-  .step-card { height: auto; margin-bottom: 112px; }
+  .cook-view {
+    display: flex;
+    flex-direction: column;
+    /* Alto visible menos el padding de .app (16 arriba, 110 abajo
+       para la barra inferior): la tarjeta reposa sobre esa zona. */
+    min-height: calc(100dvh - 126px);
+  }
+  .cook-view .back { align-self: flex-start; }
+  .step-card { height: auto; margin-top: auto; margin-bottom: 0; }
   .step-body { flex: none; overflow: visible; }
   .timer-slot { height: auto; }
   .timer-slot .timer { margin: 8px 0 4px; }
-  .step-card .nav {
-    position: fixed;
-    left: 16px; right: 16px;
-    bottom: calc(72px + env(safe-area-inset-bottom));
-    z-index: 9;
-    margin: 0;
-    padding: 10px;
-    background: rgba(255, 253, 248, 0.97);
-    border: 1px solid var(--line);
-    border-radius: 999px;
-    box-shadow: 0 6px 24px rgba(61, 43, 31, 0.16);
-  }
+  .step-card .nav { margin-top: 16px; padding-top: 0; }
 }
 .hero-wrap { position: relative; }
 .overlay {
