@@ -4,10 +4,11 @@ import RecipeCard from '../components/RecipeCard.vue'
 import { recipes } from '../data/recipes'
 import { matchOf, state, suggestedRecipes } from '../services/store'
 
+const props = defineProps<{ initialTab?: Tab }>()
 const emit = defineEmits<{ (e: 'cook', recipeId: string): void }>()
 
 type Tab = 'suggested' | 'favorites' | 'cooked'
-const tab = ref<Tab>('suggested')
+const tab = ref<Tab>(props.initialTab ?? 'suggested')
 
 const favorites = computed(() =>
   recipes.filter((r) => state.favorites.includes(r.id)).map(matchOf),
