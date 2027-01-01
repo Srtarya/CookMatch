@@ -76,6 +76,7 @@ onBeforeUnmount(stopTimer)
 <template>
   <section>
     <button class="btn-secondary back" @click="emit('exit')">← Salir</button>
+    <img class="hero" :src="recipe.image" :alt="recipe.imageAlt" />
     <h1>{{ recipe.title }}</h1>
     <p class="subtitle">{{ recipe.servings }} raciones · modo cocina paso a paso</p>
 
@@ -112,6 +113,7 @@ onBeforeUnmount(stopTimer)
 
 <style scoped>
 .back { margin-bottom: 12px; }
+.hero { width: 100%; aspect-ratio: 16 / 9; object-fit: cover; border-radius: var(--radius); display: block; }
 .progress { color: var(--brown-soft); font-weight: 800; margin: 0 0 8px; }
 .bar { height: 8px; background: var(--cream); border-radius: 999px; overflow: hidden; margin-bottom: 20px; }
 .bar div { height: 100%; background: var(--orange-soft); transition: width 0.3s; }

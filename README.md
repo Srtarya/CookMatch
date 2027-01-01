@@ -67,3 +67,10 @@ src/
 ---
 
 Hecho por [María Carballo](https://github.com/Srtarya) · Tenerife
+
+## Fotos de las recetas
+
+Fotos de plato enlazadas desde sus fuentes (sustituibles por fotos propias):
+curry (kissmychef.com), satay (nourishdeliciously.com), pimientos asados
+(kierstenhickman.com), teriyaki (thewholecook.com) y boloñesa
+(pollsandinsights.com, foto de Unsplash).

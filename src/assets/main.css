@@ -24,7 +24,7 @@ body {
 button { font: inherit; cursor: pointer; }
 input { font: inherit; }
 
-.app { max-width: 960px; margin: 0 auto; padding: 16px 16px 110px; }
+.app { max-width: 1080px; width: 100%; margin: 0 auto; padding: 16px 16px 110px; }
 
 h1 { font-size: 1.9rem; margin: 8px 0 4px; }
 h2 { font-size: 1.3rem; margin: 0 0 6px; }
@@ -69,7 +69,6 @@ h2 { font-size: 1.3rem; margin: 0 0 6px; }
   border-radius: 999px;
   padding: 10px 14px;
   font-weight: 700;
-  text-transform: capitalize;
 }
 .chip .remove {
   border: none;
@@ -95,7 +94,6 @@ h2 { font-size: 1.3rem; margin: 0 0 6px; }
   padding: 10px 14px;
   color: var(--brown);
   font-weight: 700;
-  text-transform: capitalize;
 }
 .chip-suggestion small {
   color: var(--brown-soft);
@@ -106,6 +104,7 @@ h2 { font-size: 1.3rem; margin: 0 0 6px; }
 .chips { display: flex; flex-wrap: wrap; gap: 10px; }
 
 .bottom-nav {
+  z-index: 10;
   position: fixed;
   left: 0; right: 0; bottom: 0;
   display: flex;

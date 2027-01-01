@@ -33,6 +33,11 @@ export const state = reactive<State>(load())
 
 watch(state, () => localStorage.setItem(KEY, JSON.stringify(state)), { deep: true })
 
+export const displayName = (name: string) => {
+  const clean = normalize(name).replace(/\s+/g, ' ')
+  return clean ? clean[0].toUpperCase() + clean.slice(1) : clean
+}
+
 export const normalize = (name: string) =>
   name
     .toLowerCase()
@@ -45,7 +50,7 @@ export function hasIngredient(name: string): boolean {
 }
 
 export function addIngredient(name: string): boolean {
-  const clean = name.trim().toLowerCase()
+  const clean = normalize(name).replace(/\s+/g, ' ')
   if (!clean || hasIngredient(clean)) return false
   state.pantry.unshift(clean)
   return true

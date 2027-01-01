@@ -11,6 +11,9 @@ export interface Recipe {
   id: string
   title: string
   summary: string
+  /** Foto del plato (URL externa estable). */
+  image: string
+  imageAlt: string
   servings: number
   /** Ingredientes principales: son los que cuentan para el match con la despensa. */
   mainIngredients: string[]

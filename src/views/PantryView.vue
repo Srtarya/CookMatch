@@ -3,6 +3,7 @@ import { computed, ref } from 'vue'
 import TicketScan from '../components/TicketScan.vue'
 import {
   addIngredient,
+  displayName,
   normalize,
   pantrySuggestions,
   removeIngredient,
@@ -66,7 +67,7 @@ function onTicketClosed(added: string[]) {
           class="chip"
           :class="{ 'just-added': justAdded.has(normalize(ingredient)) }"
         >
-          {{ ingredient }}
+          {{ displayName(ingredient) }}
           <button class="remove" :aria-label="`Quitar ${ingredient}`" @click="removeIngredient(ingredient)">×</button>
         </span>
         <p v-if="state.pantry.length === 0" class="subtitle">Tu despensa está vacía. Añade algo o escanea un ticket.</p>
@@ -83,7 +84,7 @@ function onTicketClosed(added: string[]) {
         <h3>De tus favoritas</h3>
         <div class="chips">
           <button v-for="s in suggestions.fromFavorites" :key="s.ingredient" class="chip-suggestion" @click="addSuggestion(s.ingredient)">
-            + {{ s.ingredient }}<small>{{ s.reason }}</small>
+            + {{ displayName(s.ingredient) }}<small>{{ s.reason }}</small>
           </button>
         </div>
       </template>
@@ -91,7 +92,7 @@ function onTicketClosed(added: string[]) {
         <h3>De recetas que ya cocinaste</h3>
         <div class="chips">
           <button v-for="s in suggestions.fromCooked" :key="s.ingredient" class="chip-suggestion" @click="addSuggestion(s.ingredient)">
-            + {{ s.ingredient }}<small>{{ s.reason }}</small>
+            + {{ displayName(s.ingredient) }}<small>{{ s.reason }}</small>
           </button>
         </div>
       </template>
@@ -99,7 +100,7 @@ function onTicketClosed(added: string[]) {
         <h3>Para completar recetas</h3>
         <div class="chips">
           <button v-for="s in suggestions.toComplete" :key="s.ingredient" class="chip-suggestion" @click="addSuggestion(s.ingredient)">
-            + {{ s.ingredient }}<small>{{ s.reason }}</small>
+            + {{ displayName(s.ingredient) }}<small>{{ s.reason }}</small>
           </button>
         </div>
       </template>

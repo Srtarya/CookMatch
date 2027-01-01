@@ -12,12 +12,18 @@ type Screen = 'pantry' | 'recipes' | 'cook'
 const user = ref<User | null>(currentUser())
 const screen = ref<Screen>('pantry')
 const cookingId = ref<string | null>(null)
+const cookHint = ref(false)
 
 const cookingRecipe = computed(() => recipes.find((r) => r.id === cookingId.value) ?? null)
 
 function startCooking(recipeId: string) {
   cookingId.value = recipeId
   screen.value = 'cook'
+}
+
+function openCook() {
+  if (cookingRecipe.value) screen.value = 'cook'
+  else { cookHint.value = true; screen.value = 'recipes'; setTimeout(() => (cookHint.value = false), 3500) }
 }
 
 function logout() {
@@ -41,7 +47,8 @@ function logout() {
     </header>
 
     <PantryView v-if="screen === 'pantry'" @see-recipes="screen = 'recipes'" />
-    <RecipesView v-else-if="screen === 'recipes'" @cook="startCooking" />
+    <p v-if="cookHint && screen === 'recipes'" class="cook-hint" role="status">Elige una receta y pulsa «Cocinar esta» para entrar en modo cocina.</p>
+    <RecipesView v-if="screen === 'recipes'" @cook="startCooking" />
     <CookView
       v-else-if="screen === 'cook' && cookingRecipe"
       :recipe="cookingRecipe"
@@ -52,7 +59,12 @@ function logout() {
     <nav class="bottom-nav" aria-label="Principal">
       <button :class="{ active: screen === 'pantry' }" @click="screen = 'pantry'">🧺 Despensa</button>
       <button :class="{ active: screen === 'recipes' }" @click="screen = 'recipes'">🔎 Recetas</button>
-      <button :class="{ active: screen === 'cook' }" :disabled="!cookingRecipe" @click="screen = 'cook'">👩‍🍳 Cocina</button>
+      <button :class="{ active: screen === 'cook', muted: !cookingRecipe }" :aria-disabled="!cookingRecipe" title="Elige una receta para cocinar" @click="openCook">👩‍🍳 Cocina</button>
     </nav>
   </div>
 </template>
+
+<style scoped>
+.cook-hint { background: var(--warm-white); border: 1.5px solid var(--orange-soft); border-radius: 999px; padding: 12px 18px; font-weight: 700; color: var(--orange-dark); }
+.bottom-nav button.muted { opacity: 0.55; }
+</style>

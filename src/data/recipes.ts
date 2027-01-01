@@ -10,6 +10,8 @@ export const recipes: Recipe[] = [
     title: 'Pollo al curry con yogur griego y miel',
     summary:
       'Salsa cremosa y especiada con cebolla morada pochada, un toque de miel y yogur griego añadido al final.',
+    image: 'https://kissmychef.com/wp-content/uploads/2024/10/curry.png',
+    imageAlt: 'Bol de pollo al curry con yogur y cilantro',
     servings: 4,
     mostCooked: true,
     mainIngredients: ['pollo', 'cebolla', 'ajo', 'curry', 'miel', 'queso crema', 'yogur griego', 'lima'],
@@ -97,6 +99,8 @@ export const recipes: Recipe[] = [
     id: 'pollo-satay',
     title: 'Pollo satay con salsa de cacahuete, soja y lima',
     summary: 'Salsa lisa de cacahuete de estilo tailandés, con soja, miel y lima, y las verduras trituradas dentro.',
+    image: 'https://www.nourishdeliciously.com/wp-content/uploads/2023/12/DSC_6824-852x1024.jpg',
+    imageAlt: 'Brochetas de pollo satay con salsa de cacahuete y lima',
     servings: 4,
     mainIngredients: ['pollo', 'soja', 'curry', 'cacahuete', 'leche', 'miel', 'cebolla', 'zanahoria', 'ajo', 'lima'],
     ingredients: [
@@ -155,6 +159,8 @@ export const recipes: Recipe[] = [
     id: 'pollo-pimientos-asados',
     title: 'Pollo en salsa de pimientos asados',
     summary: 'Salsa lisa de pimientos asados y queso crema light, sin trozos.',
+    image: 'https://www.kierstenhickman.com/wp-content/uploads/2020/04/creamy-roasted-red-pepper-chicken.jpg',
+    imageAlt: 'Pollo en salsa cremosa de pimientos asados',
     servings: 4,
     mainIngredients: ['pollo', 'cebolla', 'ajo', 'pimentón', 'pimientos asados', 'queso crema'],
     ingredients: [
@@ -197,6 +203,8 @@ export const recipes: Recipe[] = [
     id: 'pollo-teriyaki-brocoli',
     title: 'Pollo teriyaki con brócoli',
     summary: 'Pollo dorado con salsa brillante de soja, miel, ajo y jengibre, y brócoli al dente.',
+    image: 'https://thewholecook.com/wp-content/uploads/2019/01/Teriyaki-Chicken-Broccoli-horizontal-by-The-Whole-Cook-2.png',
+    imageAlt: 'Bol de pollo teriyaki con brócoli y arroz',
     servings: 4,
     mainIngredients: ['pollo', 'soja', 'miel', 'ajo', 'maicena', 'brócoli'],
     ingredients: [
@@ -241,6 +249,8 @@ export const recipes: Recipe[] = [
     id: 'bolonesa-ligera',
     title: 'Boloñesa ligera de vacuno',
     summary: 'Salsa de tomate con carne picada y verdura bien integrada, para pasta o arroz.',
+    image: 'https://pollsandinsights.com/wp-content/uploads/2026/01/tacyra-autrey-jYQd0TbO__0-unsplash-scaled.jpg',
+    imageAlt: 'Pasta con boloñesa de vacuno',
     servings: 4,
     mainIngredients: ['carne picada', 'cebolla', 'zanahoria', 'ajo', 'pimentón', 'tomate triturado', 'miel'],
     ingredients: [

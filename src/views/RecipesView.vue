@@ -34,7 +34,7 @@ const shown = computed(() =>
     <div class="tabs" role="tablist">
       <button :class="{ active: tab === 'suggested' }" @click="tab = 'suggested'">Sugeridas</button>
       <button :class="{ active: tab === 'favorites' }" @click="tab = 'favorites'">
-        ♥ Favoritas ({{ state.favorites.length }})
+        ♡ Favoritas ({{ state.favorites.length }})
       </button>
       <button :class="{ active: tab === 'cooked' }" @click="tab = 'cooked'">
         Cocinadas ({{ state.cooked.length }})
@@ -63,6 +63,7 @@ const shown = computed(() =>
   font-weight: 800;
 }
 .tabs button.active { background: var(--cream); color: var(--orange-dark); border-color: var(--orange-soft); }
-.grid { display: grid; gap: 16px; }
-@media (min-width: 720px) { .grid { grid-template-columns: 1fr 1fr; } }
+.grid { display: grid; gap: 20px; align-items: start; }
+.grid :deep(.recipe) { margin-bottom: 0; }
+@media (min-width: 680px) { .grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 </style>

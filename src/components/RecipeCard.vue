@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { computed } from 'vue'
-import { state, toggleFavorite, type RecipeMatch } from '../services/store'
+import { displayName, state, toggleFavorite, type RecipeMatch } from '../services/store'
 
 const props = defineProps<{ match: RecipeMatch }>()
 const emit = defineEmits<{ (e: 'cook', recipeId: string): void }>()
@@ -13,68 +13,87 @@ const totalMinutes = computed(() =>
 
 <template>
   <article class="card recipe">
-    <div class="top-row">
-      <button
-        class="fav"
-        :class="{ on: isFavorite }"
-        :aria-pressed="isFavorite"
-        :aria-label="isFavorite ? 'Quitar de favoritas' : 'Guardar en favoritas'"
-        @click="toggleFavorite(match.recipe.id)"
-      >
-        ♥
-      </button>
-      <span v-if="match.recipe.mostCooked" class="badge">★ La más cocinada</span>
-      <span class="match">{{ match.percent }}% match</span>
+    <div class="photo">
+      <img :src="match.recipe.image" :alt="match.recipe.imageAlt" loading="lazy" />
+      <div class="overlay">
+        <button
+          class="fav"
+          :class="{ on: isFavorite }"
+          :aria-pressed="isFavorite"
+          :aria-label="isFavorite ? 'Quitar de favoritas' : 'Guardar en favoritas'"
+          @click="toggleFavorite(match.recipe.id)"
+        >
+          ♡
+        </button>
+        <span v-if="match.recipe.mostCooked" class="badge">★ La más cocinada</span>
+        <span class="match">{{ match.percent }}% match</span>
+      </div>
     </div>
 
-    <h2>{{ match.recipe.title }}</h2>
-    <p class="subtitle">{{ match.recipe.summary }}</p>
+    <div class="body">
+      <h2>{{ match.recipe.title }}</h2>
+      <p class="subtitle">{{ match.recipe.summary }}</p>
 
-    <div class="meta">
-      <span>🍽 {{ match.recipe.servings }} raciones</span>
-      <span>⏱ {{ totalMinutes }} min de cocción</span>
-      <span>{{ match.recipe.steps.length }} pasos</span>
+      <div class="meta">
+        <span>🍽 {{ match.recipe.servings }} raciones</span>
+        <span>⏱ {{ totalMinutes }} min de cocción</span>
+        <span>{{ match.recipe.steps.length }} pasos</span>
+      </div>
+
+      <div class="bar"><div :style="{ width: match.percent + '%' }" /></div>
+      <p class="have">
+        Tienes {{ match.have.length }} de {{ match.recipe.mainIngredients.length }} ingredientes principales
+      </p>
+      <p v-if="match.missing.length" class="missing">
+        Te falta: <strong>{{ match.missing.map(displayName).join(', ') }}</strong>
+      </p>
+
+      <button class="btn-primary" @click="emit('cook', match.recipe.id)">Cocinar esta →</button>
     </div>
-
-    <div class="bar"><div :style="{ width: match.percent + '%' }" /></div>
-    <p class="have">
-      Tienes {{ match.have.length }} de {{ match.recipe.mainIngredients.length }} ingredientes principales
-    </p>
-    <p v-if="match.missing.length" class="missing">
-      Te falta: <strong>{{ match.missing.join(', ') }}</strong>
-    </p>
-
-    <button class="btn-primary" @click="emit('cook', match.recipe.id)">Cocinar esta →</button>
   </article>
 </template>
 
 <style scoped>
-.top-row { display: flex; align-items: center; gap: 10px; margin-bottom: 14px; }
+.recipe { padding: 0; overflow: hidden; }
+.photo { position: relative; aspect-ratio: 16 / 10; background: var(--cream); }
+.photo img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.overlay {
+  position: absolute; inset: 14px 14px auto 14px;
+  display: flex; align-items: center; gap: 10px;
+}
+.body { padding: 20px; }
 .fav {
-  width: 50px; height: 50px;
+  width: 50px; height: 50px; flex: none;
   border-radius: 50%;
-  border: 1.5px solid var(--line);
-  background: var(--cream);
+  border: none;
+  background: rgba(255, 253, 248, 0.95);
   color: var(--brown-soft);
   font-size: 1.4rem;
   line-height: 1;
+  box-shadow: 0 2px 10px rgba(61, 43, 31, 0.18);
 }
-.fav.on { color: #d94f3d; }
+.fav.on { color: #d94f3d; border: 2px solid #d94f3d; background: #fdeceb; }
 .badge {
-  background: var(--cream);
+  background: rgba(255, 247, 234, 0.96);
   color: var(--orange-dark);
   border-radius: 999px;
   padding: 12px 16px;
   font-weight: 800;
+  white-space: nowrap;
 }
 .match {
   margin-left: auto;
-  background: var(--warm-white);
-  border: 1.5px solid var(--orange-soft);
-  color: var(--orange-dark);
+  background: var(--orange);
+  color: #fff;
   border-radius: 999px;
   padding: 10px 16px;
   font-weight: 800;
+  white-space: nowrap;
+}
+@media (max-width: 420px) {
+  .badge { padding: 9px 11px; font-size: 0.85rem; }
+  .match { padding: 8px 11px; font-size: 0.85rem; }
+  .fav { width: 44px; height: 44px; }
 }
 .meta { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 14px; }
 .meta span {
@@ -84,14 +103,9 @@ const totalMinutes = computed(() =>
   font-weight: 700;
   font-size: 0.92rem;
 }
-.bar {
-  height: 8px;
-  background: var(--cream);
-  border-radius: 999px;
-  overflow: hidden;
-}
+.bar { height: 8px; background: var(--cream); border-radius: 999px; overflow: hidden; }
 .bar div { height: 100%; background: var(--orange-soft); border-radius: 999px; }
 .have { font-weight: 700; color: var(--brown-soft); }
-.missing { color: var(--brown-soft); text-transform: capitalize; }
+.missing { color: var(--brown-soft); }
 .missing strong { color: #b4442c; }
 </style>
