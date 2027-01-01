@@ -64,7 +64,11 @@ const shown = computed(() =>
   font-weight: 800;
 }
 .tabs button.active { background: var(--cream); color: var(--orange-dark); border-color: var(--orange-soft); }
-.grid { display: grid; gap: 20px; align-items: stretch; grid-auto-rows: 1fr; }
+/* Móvil: cada tarjeta tiene el alto de su contenido, sin filas igualadas. */
+.grid { display: grid; gap: 20px; align-items: start; grid-auto-rows: auto; }
 .grid :deep(.recipe) { margin-bottom: 0; }
-@media (min-width: 680px) { .grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+/* Escritorio: dos columnas, tarjetas del mismo alto y botón anclado para el ratón. */
+@media (min-width: 680px) {
+  .grid { grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: stretch; grid-auto-rows: 1fr; }
+}
 </style>
