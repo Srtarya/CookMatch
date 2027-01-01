@@ -1,0 +1,142 @@
+<script setup lang="ts">
+import { computed, onBeforeUnmount, ref } from 'vue'
+import type { Recipe } from '../data/types'
+import { markCooked } from '../services/store'
+
+const props = defineProps<{ recipe: Recipe }>()
+const emit = defineEmits<{ (e: 'done'): void; (e: 'exit'): void }>()
+
+const index = ref(0)
+const finished = ref(false)
+const step = computed(() => props.recipe.steps[index.value])
+const isLast = computed(() => index.value === props.recipe.steps.length - 1)
+
+/* Temporizador del paso actual */
+const secondsLeft = ref<number | null>(null)
+const running = ref(false)
+let interval: ReturnType<typeof setInterval> | undefined
+
+function stopTimer() {
+  running.value = false
+  if (interval) clearInterval(interval)
+  interval = undefined
+}
+
+function toggleTimer() {
+  if (running.value) return stopTimer()
+  if (secondsLeft.value === null || secondsLeft.value === 0) {
+    secondsLeft.value = (step.value.timerMinutes ?? 0) * 60
+  }
+  running.value = true
+  interval = setInterval(() => {
+    if (secondsLeft.value === null) return stopTimer()
+    secondsLeft.value -= 1
+    if (secondsLeft.value <= 0) {
+      stopTimer()
+      beep()
+    }
+  }, 1000)
+}
+
+function beep() {
+  try {
+    const ctx = new AudioContext()
+    const osc = ctx.createOscillator()
+    osc.frequency.value = 880
+    osc.connect(ctx.destination)
+    osc.start()
+    osc.stop(ctx.currentTime + 0.6)
+  } catch {
+    /* sin sonido si el navegador no deja */
+  }
+}
+
+const timerLabel = computed(() => {
+  if (secondsLeft.value === null) return `${step.value.timerMinutes} min`
+  const m = Math.floor(secondsLeft.value / 60)
+  const s = String(secondsLeft.value % 60).padStart(2, '0')
+  return `${m}:${s}`
+})
+
+function go(delta: number) {
+  stopTimer()
+  secondsLeft.value = null
+  index.value = Math.min(Math.max(index.value + delta, 0), props.recipe.steps.length - 1)
+}
+
+function finish() {
+  stopTimer()
+  markCooked(props.recipe.id)
+  finished.value = true
+}
+
+onBeforeUnmount(stopTimer)
+</script>
+
+<template>
+  <section>
+    <button class="btn-secondary back" @click="emit('exit')">← Salir</button>
+    <h1>{{ recipe.title }}</h1>
+    <p class="subtitle">{{ recipe.servings }} raciones · modo cocina paso a paso</p>
+
+    <div v-if="finished" class="card done">
+      <p class="big">🎉</p>
+      <h2>¡A comer!</h2>
+      <p class="subtitle">«{{ recipe.title }}» ha quedado en tus cocinadas. La próxima vez, sus ingredientes te saldrán sugeridos en la despensa.</p>
+      <button class="btn-primary" @click="emit('done')">Ver mis cocinadas</button>
+    </div>
+
+    <div v-else class="card step-card">
+      <p class="progress">Paso {{ index + 1 }} de {{ recipe.steps.length }}</p>
+      <div class="bar"><div :style="{ width: ((index + 1) / recipe.steps.length) * 100 + '%' }" /></div>
+
+      <h2>{{ step.title }}</h2>
+      <p class="detail">{{ step.detail }}</p>
+
+      <ul v-if="step.ingredients?.length" class="ingredients">
+        <li v-for="ingredient in step.ingredients" :key="ingredient">{{ ingredient }}</li>
+      </ul>
+
+      <button v-if="step.timerMinutes" class="timer" :class="{ running }" @click="toggleTimer">
+        ⏱ {{ timerLabel }} · {{ running ? 'Pausar' : secondsLeft ? 'Seguir' : 'Empezar' }}
+      </button>
+
+      <div class="nav">
+        <button class="btn-secondary" :disabled="index === 0" @click="go(-1)">← Anterior</button>
+        <button v-if="!isLast" class="btn-primary next" @click="go(1)">Siguiente →</button>
+        <button v-else class="btn-primary next" @click="finish">Terminar ✓</button>
+      </div>
+    </div>
+  </section>
+</template>
+
+<style scoped>
+.back { margin-bottom: 12px; }
+.progress { color: var(--brown-soft); font-weight: 800; margin: 0 0 8px; }
+.bar { height: 8px; background: var(--cream); border-radius: 999px; overflow: hidden; margin-bottom: 20px; }
+.bar div { height: 100%; background: var(--orange-soft); transition: width 0.3s; }
+.detail { font-size: 1.15rem; line-height: 1.55; }
+.ingredients {
+  background: var(--cream);
+  border-radius: 16px;
+  padding: 16px 16px 16px 36px;
+  line-height: 1.7;
+  font-weight: 600;
+}
+.timer {
+  width: 100%;
+  border: 1.5px solid var(--orange-soft);
+  background: var(--warm-white);
+  color: var(--orange-dark);
+  border-radius: 999px;
+  padding: 16px;
+  font-weight: 800;
+  font-size: 1.1rem;
+  margin: 8px 0 20px;
+}
+.timer.running { background: var(--cream); }
+.nav { display: flex; gap: 12px; align-items: stretch; }
+.nav .next { flex: 1; }
+.done { text-align: center; }
+.done .big { font-size: 3.5rem; margin: 8px 0; }
+</style>
