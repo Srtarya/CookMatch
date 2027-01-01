@@ -169,16 +169,36 @@ onBeforeUnmount(stopTimer)
   line-height: 1.7;
   font-weight: 600;
 }
-/* Alto fijo de la tarjeta de paso: el temporizador tiene su hueco
-   reservado siempre y la navegación queda anclada abajo, así nada
-   salta al aparecer la cuenta atrás ni al cambiar de paso. */
+/* Escritorio: alto fijo de la tarjeta de paso. El temporizador tiene
+   su hueco reservado siempre y la navegación queda anclada abajo,
+   así el botón Siguiente no se mueve bajo el ratón al cambiar de paso. */
 .step-card { display: flex; flex-direction: column; height: 600px; }
 .step-body { flex: 1; overflow-y: auto; min-height: 0; }
 .timer-slot { height: 76px; display: flex; align-items: center; }
 .timer-slot .timer { margin: 0; }
 .step-card .nav { margin-top: auto; padding-top: 16px; }
+
+/* Móvil: sin alto fijo ni blanco reservado; la tarjeta crece con el
+   contenido y se desliza con el dedo. La navegación queda fija abajo
+   de la pantalla, sobre la barra inferior, siempre en el mismo sitio
+   para el pulgar. El margen extra evita que tape el final del paso. */
 @media (max-width: 679px) {
-  .step-card { height: 620px; }
+  .step-card { height: auto; margin-bottom: 112px; }
+  .step-body { flex: none; overflow: visible; }
+  .timer-slot { height: auto; }
+  .timer-slot .timer { margin: 8px 0 4px; }
+  .step-card .nav {
+    position: fixed;
+    left: 16px; right: 16px;
+    bottom: calc(72px + env(safe-area-inset-bottom));
+    z-index: 9;
+    margin: 0;
+    padding: 10px;
+    background: rgba(255, 253, 248, 0.97);
+    border: 1px solid var(--line);
+    border-radius: 999px;
+    box-shadow: 0 6px 24px rgba(61, 43, 31, 0.16);
+  }
 }
 .hero-wrap { position: relative; }
 .overlay {
