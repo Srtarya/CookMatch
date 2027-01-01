@@ -80,6 +80,16 @@ onBeforeUnmount(stopTimer)
     <h1>{{ recipe.title }}</h1>
     <p class="subtitle">{{ recipe.servings }} raciones · modo cocina paso a paso</p>
 
+    <details class="card ingredients-all">
+      <summary>Todos los ingredientes · {{ recipe.servings }} raciones</summary>
+      <ul>
+        <li v-for="ingredient in recipe.ingredients" :key="ingredient">{{ ingredient }}</li>
+      </ul>
+      <template v-if="recipe.notes?.length">
+        <p v-for="note in recipe.notes" :key="note" class="note">{{ note }}</p>
+      </template>
+    </details>
+
     <div v-if="finished" class="card done">
       <p class="big">🎉</p>
       <h2>¡A comer!</h2>
@@ -113,6 +123,10 @@ onBeforeUnmount(stopTimer)
 
 <style scoped>
 .back { margin-bottom: 12px; }
+.ingredients-all { padding: 16px 20px; }
+.ingredients-all summary { font-weight: 800; color: var(--orange-dark); cursor: pointer; font-size: 1.05rem; }
+.ingredients-all ul { margin: 14px 0 4px; padding-left: 22px; line-height: 1.75; font-weight: 600; }
+.ingredients-all .note { color: var(--brown-soft); margin: 10px 0 0; }
 .hero { width: 100%; aspect-ratio: 16 / 9; object-fit: cover; border-radius: var(--radius); display: block; }
 .progress { color: var(--brown-soft); font-weight: 800; margin: 0 0 8px; }
 .bar { height: 8px; background: var(--cream); border-radius: 999px; overflow: hidden; margin-bottom: 20px; }
