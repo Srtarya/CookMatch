@@ -55,8 +55,28 @@ const totalMinutes = computed(() =>
 
 <style scoped>
 .recipe { padding: 0; overflow: hidden; height: 100%; display: flex; flex-direction: column; }
-.photo { position: relative; aspect-ratio: 16 / 10; background: var(--cream); }
-.photo img { width: 100%; height: 100%; object-fit: cover; display: block; }
+/* Tamaño fijo: todas las fotos ocupan exactamente lo mismo,
+   sea cual sea el tamaño original de la imagen. */
+.photo {
+  position: relative;
+  flex: none;
+  width: 100%;
+  height: 240px;
+  overflow: hidden;
+  background: var(--cream);
+}
+.photo img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center;
+  display: block;
+}
+@media (max-width: 679px) {
+  .photo { height: 210px; }
+}
 .overlay {
   position: absolute; inset: 14px 14px auto 14px;
   display: flex; align-items: center; gap: 10px;

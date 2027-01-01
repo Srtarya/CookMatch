@@ -127,7 +127,18 @@ onBeforeUnmount(stopTimer)
 .ingredients-all summary { font-weight: 800; color: var(--orange-dark); cursor: pointer; font-size: 1.05rem; }
 .ingredients-all ul { margin: 14px 0 4px; padding-left: 22px; line-height: 1.75; font-weight: 600; }
 .ingredients-all .note { color: var(--brown-soft); margin: 10px 0 0; }
-.hero { width: 100%; aspect-ratio: 16 / 9; object-fit: cover; border-radius: var(--radius); display: block; }
+/* Tamaño fijo también en la cabecera del modo cocina. */
+.hero {
+  width: 100%;
+  height: 320px;
+  object-fit: cover;
+  object-position: center;
+  border-radius: var(--radius);
+  display: block;
+}
+@media (max-width: 679px) {
+  .hero { height: 220px; }
+}
 .progress { color: var(--brown-soft); font-weight: 800; margin: 0 0 8px; }
 .bar { height: 8px; background: var(--cream); border-radius: 999px; overflow: hidden; margin-bottom: 20px; }
 .bar div { height: 100%; background: var(--orange-soft); transition: width 0.3s; }
