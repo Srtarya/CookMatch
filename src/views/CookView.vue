@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { computed, onBeforeUnmount, ref } from 'vue'
 import type { Recipe } from '../data/types'
-import { markCooked } from '../services/store'
+import { markCooked, state, toggleFavorite } from '../services/store'
 
 const props = defineProps<{ recipe: Recipe }>()
 const emit = defineEmits<{ (e: 'done'): void; (e: 'exit'): void }>()
@@ -10,6 +10,7 @@ const index = ref(0)
 const finished = ref(false)
 const step = computed(() => props.recipe.steps[index.value])
 const isLast = computed(() => index.value === props.recipe.steps.length - 1)
+const isFavorite = computed(() => state.favorites.includes(props.recipe.id))
 
 /* Temporizador del paso actual */
 const secondsLeft = ref<number | null>(null)
@@ -76,7 +77,21 @@ onBeforeUnmount(stopTimer)
 <template>
   <section>
     <button class="btn-secondary back" @click="emit('exit')">← Salir</button>
-    <img class="hero" :src="recipe.image" :alt="recipe.imageAlt" />
+    <div class="hero-wrap">
+      <img class="hero" :src="recipe.image" :alt="recipe.imageAlt" />
+      <div class="overlay">
+        <button
+          class="fav"
+          :class="{ on: isFavorite }"
+          :aria-pressed="isFavorite"
+          :aria-label="isFavorite ? 'Quitar de favoritas' : 'Guardar en favoritas'"
+          @click="toggleFavorite(recipe.id)"
+        >
+          {{ isFavorite ? '♥' : '♡' }}
+        </button>
+        <span v-if="recipe.mostCooked" class="badge">★ La más cocinada</span>
+      </div>
+    </div>
     <h1>{{ recipe.title }}</h1>
     <p class="subtitle">{{ recipe.servings }} raciones · modo cocina paso a paso</p>
 
@@ -98,6 +113,7 @@ onBeforeUnmount(stopTimer)
     </div>
 
     <div v-else class="card step-card">
+      <div class="step-body">
       <p class="progress">Paso {{ index + 1 }} de {{ recipe.steps.length }}</p>
       <div class="bar"><div :style="{ width: ((index + 1) / recipe.steps.length) * 100 + '%' }" /></div>
 
@@ -108,9 +124,12 @@ onBeforeUnmount(stopTimer)
         <li v-for="ingredient in step.ingredients" :key="ingredient">{{ ingredient }}</li>
       </ul>
 
-      <button v-if="step.timerMinutes" class="timer" :class="{ running }" @click="toggleTimer">
-        ⏱ {{ timerLabel }} · {{ running ? 'Pausar' : secondsLeft ? 'Seguir' : 'Empezar' }}
-      </button>
+      <div class="timer-slot">
+        <button v-if="step.timerMinutes" class="timer" :class="{ running }" @click="toggleTimer">
+          ⏱ {{ timerLabel }} · {{ running ? 'Pausar' : secondsLeft ? 'Seguir' : 'Empezar' }}
+        </button>
+      </div>
+      </div>
 
       <div class="nav">
         <button class="btn-secondary" :disabled="index === 0" @click="go(-1)">← Anterior</button>
@@ -149,6 +168,41 @@ onBeforeUnmount(stopTimer)
   padding: 16px 16px 16px 36px;
   line-height: 1.7;
   font-weight: 600;
+}
+/* Alto fijo de la tarjeta de paso: el temporizador tiene su hueco
+   reservado siempre y la navegación queda anclada abajo, así nada
+   salta al aparecer la cuenta atrás ni al cambiar de paso. */
+.step-card { display: flex; flex-direction: column; height: 600px; }
+.step-body { flex: 1; overflow-y: auto; min-height: 0; }
+.timer-slot { height: 76px; display: flex; align-items: center; }
+.timer-slot .timer { margin: 0; }
+.step-card .nav { margin-top: auto; padding-top: 16px; }
+@media (max-width: 679px) {
+  .step-card { height: 620px; }
+}
+.hero-wrap { position: relative; }
+.overlay {
+  position: absolute; inset: 14px 14px auto 14px;
+  display: flex; align-items: center; gap: 10px;
+}
+.fav {
+  width: 50px; height: 50px; flex: none;
+  border-radius: 50%;
+  border: none;
+  background: rgba(255, 253, 248, 0.95);
+  color: var(--brown-soft);
+  font-size: 1.4rem;
+  line-height: 1;
+  box-shadow: 0 2px 10px rgba(61, 43, 31, 0.18);
+}
+.fav.on { color: #d94f3d; }
+.badge {
+  background: rgba(255, 247, 234, 0.96);
+  color: var(--orange-dark);
+  border-radius: 999px;
+  padding: 12px 16px;
+  font-weight: 800;
+  white-space: nowrap;
 }
 .timer {
   width: 100%;
