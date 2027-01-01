@@ -23,7 +23,7 @@ const totalMinutes = computed(() =>
           :aria-label="isFavorite ? 'Quitar de favoritas' : 'Guardar en favoritas'"
           @click="toggleFavorite(match.recipe.id)"
         >
-          ♡
+          {{ isFavorite ? '♥' : '♡' }}
         </button>
         <span v-if="match.recipe.mostCooked" class="badge">★ La más cocinada</span>
         <span class="match">{{ match.percent }}% match</span>
@@ -72,7 +72,7 @@ const totalMinutes = computed(() =>
   line-height: 1;
   box-shadow: 0 2px 10px rgba(61, 43, 31, 0.18);
 }
-.fav.on { color: #d94f3d; border: 2px solid #d94f3d; background: #fdeceb; }
+.fav.on { color: #d94f3d; }
 .badge {
   background: rgba(255, 247, 234, 0.96);
   color: var(--orange-dark);
