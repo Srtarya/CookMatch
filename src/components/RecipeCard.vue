@@ -54,14 +54,15 @@ const totalMinutes = computed(() =>
 </template>
 
 <style scoped>
-.recipe { padding: 0; overflow: hidden; }
+.recipe { padding: 0; overflow: hidden; height: 100%; display: flex; flex-direction: column; }
 .photo { position: relative; aspect-ratio: 16 / 10; background: var(--cream); }
 .photo img { width: 100%; height: 100%; object-fit: cover; display: block; }
 .overlay {
   position: absolute; inset: 14px 14px auto 14px;
   display: flex; align-items: center; gap: 10px;
 }
-.body { padding: 20px; }
+.body { padding: 20px; flex: 1; display: flex; flex-direction: column; }
+.body .btn-primary { margin-top: auto; }
 .fav {
   width: 50px; height: 50px; flex: none;
   border-radius: 50%;

@@ -63,7 +63,7 @@ const shown = computed(() =>
   font-weight: 800;
 }
 .tabs button.active { background: var(--cream); color: var(--orange-dark); border-color: var(--orange-soft); }
-.grid { display: grid; gap: 20px; align-items: start; }
+.grid { display: grid; gap: 20px; align-items: stretch; }
 .grid :deep(.recipe) { margin-bottom: 0; }
 @media (min-width: 680px) { .grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 </style>
