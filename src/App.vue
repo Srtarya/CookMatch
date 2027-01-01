@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, ref } from 'vue'
+import { computed, nextTick, ref } from 'vue'
 import LoginView from './views/LoginView.vue'
 import PantryView from './views/PantryView.vue'
 import RecipesView from './views/RecipesView.vue'
@@ -18,9 +18,11 @@ const recipesKey = ref(0)
 
 const cookingRecipe = computed(() => recipes.find((r) => r.id === cookingId.value) ?? null)
 
-function startCooking(recipeId: string) {
+async function startCooking(recipeId: string) {
   cookingId.value = recipeId
   screen.value = 'cook'
+  await nextTick()
+  window.scrollTo({ top: 0, left: 0 })
 }
 
 function showCooked() {
